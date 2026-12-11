@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Voxel World</title>
+  <style>
+    html, body { height: 100%; }
+    * { box-sizing: border-box; }
+    body { margin: 0; overflow: hidden; background: #79b9dd; font-family: system-ui, sans-serif; color: white; }
+    canvas { display: block; }
+    #hud { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+    #crosshair { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; transform: translate(-50%, -50%); }
+    #crosshair:before, #crosshair:after { content:""; position:absolute; background:rgba(255,255,255,.9); box-shadow:0 0 2px #111; }
+    #crosshair:before { width:18px; height:2px; left:0; top:8px; } #crosshair:after { width:2px; height:18px; left:8px; top:0; }
+    #stats { position:absolute; left:18px; top:15px; padding:8px 10px; background:rgba(0,0,0,.32); border:2px solid rgba(255,255,255,.18); text-shadow:1px 1px #222; font-weight:700; }
+    #hotbar { position:absolute; bottom:16px; left:50%; transform:translateX(-50%); display:flex; gap:5px; pointer-events:auto; }
+    .slot { width:54px; height:54px; border:3px solid rgba(30,30,30,.8); background:rgba(20,20,20,.55); display:grid; place-items:center; position:relative; }
+    .slot.active { border-color:white; background:rgba(255,255,255,.22); transform:translateY(-4px); }
+    .cube { width:29px; height:29px; border:2px solid rgba(0,0,0,.22); box-shadow:inset 5px 5px rgba(255,255,255,.18), inset -5px -5px rgba(0,0,0,.18); }
+    .slot b { position:absolute; right:4px; bottom:1px; font-size:11px; }
+    #start { position:fixed; inset:0; z-index:10; display:grid; place-items:center; background:linear-gradient(rgba(77,150,195,.35),rgba(24,68,39,.55)); text-align:center; }
+    #card { width:min(520px, calc(100% - 40px)); padding:28px; background:rgba(20,25,31,.92); border:4px solid #eee; box-shadow:10px 10px 0 rgba(0,0,0,.28); }
+    h1 { margin:0 0 8px; letter-spacing:3px; text-shadow:4px 4px #4d7a31; }
+    #card p { line-height:1.6; color:#ddd; }
+    button { border:3px solid #e2e2e2; background:#5b9d3b; color:white; font-weight:900; font-size:17px; padding:12px 24px; cursor:pointer; box-shadow:4px 4px 0 #2d5722; }
+    button:active { transform:translate(3px,3px); box-shadow:1px 1px 0 #2d5722; }
+    #toast { position:absolute; left:50%; top:90px; transform:translateX(-50%) translateY(-15px); opacity:0; transition:.25s; background:rgba(0,0,0,.7); padding:8px 14px; border-radius:4px; }
+    #toast.show { opacity:1; transform:translateX(-50%); }
+    #mobile { display:none; position:absolute; inset:0; pointer-events:none; }
+    #stick { position:absolute; width:112px; height:112px; left:24px; bottom:25px; border:3px solid rgba(255,255,255,.35); border-radius:50%; background:rgba(0,0,0,.14); pointer-events:auto; }
+    #knob { position:absolute; width:48px; height:48px; left:32px; top:32px; border-radius:50%; background:rgba(255,255,255,.42); }
+    .touchbtn { position:absolute; right:24px; width:66px; height:66px; border-radius:50%; background:rgba(0,0,0,.28); border:3px solid rgba(255,255,255,.4); display:grid; place-items:center; font-size:25px; pointer-events:auto; }
+    #jump { bottom:118px; } #break { bottom:26px; right:105px; } #place { bottom:26px; }
+    @media (pointer:coarse), (max-width:800px) { #mobile { display:block; } #stats { font-size:12px; } .slot { width:46px; height:46px; } #hotbar { bottom:8px; } }
+  </style>
+</head>
+<body>
+  <div id="start"><div id="card"><h1>VOXEL WORLD</h1><p>Explore, construa e sobreviva em um mundo de blocos infinito.</p><p><b>WASD</b> mover · <b>Espaço</b> pular · <b>Mouse</b> olhar<br><b>Botão esquerdo</b> quebrar · <b>Direito</b> colocar · <b>1-5</b> blocos</p><button id="play">JOGAR</button></div></div>
+  <div id="hud"><div id="stats"><span id="coords">X 0 · Y 0 · Z 0</span></div><div id="crosshair"></div><div id="toast"></div><div id="hotbar"></div><div id="mobile"><div id="stick"><div id="knob"></div></div><div id="jump" class="touchbtn">▲</div><div id="break" class="touchbtn">⛏</div><div id="place" class="touchbtn">+</div></div></div>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x78b6d8); scene.fog = new THREE.Fog(0x78b6d8, 32, 78);
+    const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, .05, 180);
+    const renderer = new THREE.WebGLRenderer({antialias:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; document.body.prepend(renderer.domElement);
+    scene.add(new THREE.HemisphereLight(0xbfe2ff,0x557344,2));
+    const sun=new THREE.DirectionalLight(0xfff1c8,2.2); sun.position.set(-25,40,15); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-35;sun.shadow.camera.right=35;sun.shadow.camera.top=35;sun.shadow.camera.bottom=-35; scene.add(sun);
+
+    const mats={};
+    function mat(color, emissive=0){ const m=new THREE.MeshLambertMaterial({color}); if(emissive)m.emissive.setHex(emissive); return m; }
+    Object.assign(mats,{grass:mat(0x6aab42),dirt:mat(0x81542f),stone:mat(0x777978),wood:mat(0x8c5b32),leaf:mat(0x3d802e),sand:mat(0xd9c27a),brick:mat(0xb94b3d),glass:mat(0x91d4e5)});
+    mats.glass.transparent=true;mats.glass.opacity=.58;
+
+    const types=['grass','dirt','stone','wood','brick'];
+    const colors={grass:'#6aab42',dirt:'#81542f',stone:'#777978',wood:'#8c5b32',brick:'#b94b3d'};
+    const blocks=new Map(), meshes=new Map();
+    const geo=new THREE.BoxGeometry(1,1,1); const key=(x,y,z)=>`${x},${y},${z}`;
+    function h(v){ let x=Math.sin(v*127.1)*43758.5453; return x-Math.floor(x); }
+    function height(x,z){ return Math.floor(4+Math.sin(x*.18)*1.7+Math.cos(z*.16)*1.4+Math.sin((x+z)*.09)*1.5+h((x*15.13)+(z*41.7))*1.2); }
+    function addBlock(x,y,z,type){const k=key(x,y,z);if(blocks.has(k))return;blocks.set(k,type);const m=new THREE.Mesh(geo,mats[type]);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;m.userData={x,y,z,type};scene.add(m);meshes.set(k,m);}
+    function removeBlock(x,y,z){const k=key(x,y,z);const m=meshes.get(k);if(m){scene.remove(m);meshes.delete(k);blocks.delete(k);}}
+
+    for(let x=-24;x<=24;x++)for(let z=-24;z<=24;z++){const hgt=height(x,z);for(let y=-2;y<=hgt;y++)addBlock(x,y,z,y===hgt?'grass':y>=hgt-2?'dirt':'stone');if(h((x*31)+(z*71))>.965)for(let y=hgt+1;y<=hgt+4;y++)addBlock(x,y,z,'wood');if(h((x*31)+(z*71))>.94){for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++)if(Math.abs(dx)+Math.abs(dz)<4)if(!blocks.has(key(x+dx,hgt+4,z+dz)))addBlock(x+dx,hgt+4,z+dz,'leaf');}}
+
+    // simple clouds
+    for(let i=0;i<12;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const c=new THREE.Mesh(new THREE.BoxGeometry(5,1,3),new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:.88}));c.position.x=j*3;g.add(c)}g.position.set(-55+i*12,24+h(i)*5,-25+(i%4)*18);scene.add(g);}
+
+    camera.position.set(0,height(0,0)+3,8); let yaw=0,pitch=0,vy=0,onGround=false;
+    const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code.startsWith('Digit'))setSlot(+e.code.slice(-1)-1)});addEventListener('keyup',e=>keys[e.code]=false);
+    let selected=0;
+    const hot=document.querySelector('#hotbar'); types.forEach((t,i)=>{const s=document.createElement('div');s.className='slot'+(i===0?' active':'');s.innerHTML=`<div class="cube" style="background:${colors[t]}"></div><b>${i+1}</b>`;s.onclick=()=>setSlot(i);hot.appendChild(s)});
+    function setSlot(i){selected=(i+types.length)%types.length;[...hot.children].forEach((e,n)=>e.classList.toggle('active',n===selected));}
+
+    let started=false,locked=false;
+    document.querySelector('#play').onclick=()=>{started=true;document.querySelector('#start').style.display='none';renderer.domElement.requestPointerLock?.()};
+    document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+    renderer.domElement.addEventListener('mousemove',e=>{if(!locked)return;yaw-=e.movementX*.0025;pitch-=e.movementY*.0025;pitch=Math.max(-1.55,Math.min(1.55,pitch));});
+
+    const ray=new THREE.Raycaster(); ray.far=6;
+    function voxelTarget(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const hits=ray.intersectObjects([...meshes.values()],false);return hits[0]||null}
+    renderer.domElement.addEventListener('mousedown',e=>{if(!started)return;if(!locked){renderer.domElement.requestPointerLock?.();return}const hit=voxelTarget();if(!hit)return;const p=hit.object.position.clone();if(e.button===0){removeBlock(p.x,p.y,p.z);toast('Bloco quebrado')}else if(e.button===2){const n=hit.face.normal.clone().round();addBlock(p.x+n.x,p.y+n.y,p.z+n.z,types[selected]);toast('Bloco colocado')}});
+    addEventListener('contextmenu',e=>e.preventDefault());
+
+    function collides(px,py,pz){for(let x=Math.floor(px-.28);x<=Math.floor(px+.28);x++)for(let y=Math.floor(py-1.55);y<=Math.floor(py+.85);y++)for(let z=Math.floor(pz-.28);z<=Math.floor(pz+.28);z++)if(blocks.has(key(x,y,z)))return true;return false}
+
+    function toast(text){const t=document.querySelector('#toast');t.textContent=text;t.classList.add('show');clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove('show'),900)}
+
+    // touch controls
+    let tx=0,tz=0,stick=false,jumpPressed=false,breakPressed=false,placePressed=false;
+    const stickEl=document.querySelector('#stick'),knob=document.querySelector('#knob');
+    stickEl.addEventListener('pointerdown',e=>{stick=true;stickEl.setPointerCapture(e.pointerId);moveStick(e)});stickEl.addEventListener('pointermove',e=>{if(stick)moveStick(e)});stickEl.addEventListener('pointerup',()=>{stick=false;tx=tz=0;knob.style.transform=''});
+    function moveStick(e){const r=stickEl.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy),m=38;if(l>m){dx*=m/l;dy*=m/l}knob.style.transform=`translate(${dx}px,${dy}px)`;tx=dx/m;tz=dy/m}
+    document.querySelector('#jump').addEventListener('pointerdown',()=>jumpPressed=true);
+    document.querySelector('#break').addEventListener('pointerdown',()=>breakPressed=true);
+    document.querySelector('#place').addEventListener('pointerdown',()=>placePressed=true);
+    let lookTouch=null;renderer.domElement.addEventListener('touchstart',e=>{if(e.target===renderer.domElement&&e.touches.length)lookTouch={id:e.touches[0].identifier,x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(!lookTouch)return;for(const t of e.touches)if(t.identifier===lookTouch.id){yaw-= (t.clientX-lookTouch.x)*.008;pitch-= (t.clientY-lookTouch.y)*.008;pitch=Math.max(-1.55,Math.min(1.55,pitch));lookTouch.x=t.clientX;lookTouch.y=t.clientY}},{passive:true});renderer.domElement.addEventListener('touchend',()=>lookTouch=null,{passive:true});
+
+    let last=performance.now();
+    function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;
+      camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+      let forward=0,side=0;if(keys.KeyW||keys.ArrowUp)forward+=1;if(keys.KeyS||keys.ArrowDown)forward-=1;if(keys.KeyA||keys.ArrowLeft)side-=1;if(keys.KeyD||keys.ArrowRight)side+=1;forward-=tz;side+=tx;
+      const len=Math.hypot(forward,side)||1;forward/=len;side/=len;
+      const sin=Math.sin(yaw),cos=Math.cos(yaw);const mx=(side*cos-forward*sin)*5.2*dt,mz=(forward*-cos-side*sin)*5.2*dt;
+      if(!collides(camera.position.x+mx,camera.position.y,camera.position.z))camera.position.x+=mx;if(!collides(camera.position.x,camera.position.y,camera.position.z+mz))camera.position.z+=mz;
+      if((keys.Space||jumpPressed)&&onGround){vy=7.2;onGround=false;jumpPressed=false}
+      vy-=16*dt;let ny=camera.position.y+vy*dt;if(!collides(camera.position.x,ny,camera.position.z)){camera.position.y=ny;onGround=false}else{if(vy<0)onGround=true;vy=0}
+      if(camera.position.y<-12){camera.position.set(0,height(0,0)+5,8);vy=0}
+      if(breakPressed){const h=voxelTarget();if(h){const p=h.object.position.remove;removeBlock(h.object.position.x,h.object.position.y,h.object.position.z)}breakPressed=false}
+      if(placePressed){const h=voxelTarget();if(h){const n=h.face.normal.clone().round(),p=h.object.position;addBlock(p.x+n.x,p.y+n.y,p.z+n.z,types[selected])}placePressed=false}
+      document.querySelector('#coords').textContent=`X ${camera.position.x.toFixed(0)} · Y ${camera.position.y.toFixed(0)} · Z ${camera.position.z.toFixed(0)}`;
+      renderer.render(scene,camera);
+    } requestAnimationFrame(animate);
+    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+  </script>
+</body>
+</html>
