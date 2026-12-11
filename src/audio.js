@@ -13,6 +13,7 @@ export function createAudio() {
   let ambientStarted = false;
   let muted = false;
   let volume = 0.62;
+  let engine = null;
 
   function init() {
     if (ctx) {
@@ -189,6 +190,68 @@ export function createAudio() {
       return muted;
     },
     get muted() { return muted; },
+
+    engineStart() {
+      if (!ctx || engine) return;
+      const t = ctx.currentTime;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.0001;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 420;
+      filter.Q.value = 3.2;
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = 42;
+      const sub = ctx.createOscillator();
+      sub.type = 'square';
+      sub.frequency.value = 21;
+      const subGain = ctx.createGain();
+      subGain.gain.value = 0.55;
+      const lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 7.5;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 0.004;
+      osc.connect(filter);
+      sub.connect(subGain);
+      subGain.connect(filter);
+      filter.connect(gain);
+      lfo.connect(lfoGain);
+      lfoGain.connect(gain.gain);
+      gain.connect(master);
+      osc.start(t);
+      sub.start(t);
+      lfo.start(t);
+      gain.gain.exponentialRampToValueAtTime(0.032, t + 0.35);
+      engine = { osc, sub, lfo, filter, gain };
+    },
+
+    engineUpdate(speedRatio, throttle = 0) {
+      if (!ctx || !engine) return;
+      const t = ctx.currentTime;
+      const r = Math.max(0, Math.min(1.2, speedRatio));
+      const rpm = 0.15 + r * 0.85;
+      engine.osc.frequency.setTargetAtTime(40 + rpm * 118 + Math.max(0, throttle) * 14, t, 0.08);
+      engine.sub.frequency.setTargetAtTime((40 + rpm * 118) * 0.5, t, 0.08);
+      engine.lfo.frequency.setTargetAtTime(4 + rpm * 14, t, 0.1);
+      engine.filter.frequency.setTargetAtTime(330 + rpm * 950, t, 0.09);
+      engine.gain.gain.setTargetAtTime(0.026 + r * 0.038 + Math.max(0, throttle) * 0.008, t, 0.09);
+    },
+
+    engineStop() {
+      if (!ctx || !engine) return;
+      const t = ctx.currentTime;
+      const e = engine;
+      engine = null;
+      e.gain.gain.cancelScheduledValues(t);
+      e.gain.gain.setTargetAtTime(0.0001, t, 0.07);
+      try {
+        e.osc.stop(t + 0.35);
+        e.sub.stop(t + 0.35);
+        e.lfo.stop(t + 0.35);
+      } catch { /* already stopped */ }
+    },
 
     swing() {
       if (!ctx) return;

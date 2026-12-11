@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0c0b0a" />
     <meta name="description" content="SUCATA ZERO — simulador realista de demolição de carros." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0b0a'/%3E%3Cpath d='M10 44h44v8H10zM15 20h34l7 16H8z' fill='%23ff6a2a'/%3E%3C/svg%3E" />
-    <title>SUCATA ZERO — Simulador de Demolição</title>
+    <title>SUCATA ZERO — Demolição, Motores e Floresta</title>
     <link rel="stylesheet" href="./src/style.css" />
   </head>
   <body>
@@ -29,16 +29,16 @@
     <section id="start" class="screen hidden">
       <div class="start-shade"></div>
       <div class="start-content">
-        <div class="kicker">SIMULADOR DE DEMOLICAO · v1.0</div>
+        <div class="kicker">SIMULADOR DE DEMOLICAO · v2.0</div>
         <h1 class="brand">SUCATA<span>ZERO</span></h1>
-        <p class="tagline">Cada painel tem memoria.<br />O martelo tem a ultima palavra.</p>
+        <p class="tagline">Seis máquinas. Uma floresta inteira.<br />Nada sai daqui inteiro.</p>
         <button id="start-btn" class="cta">
-          <span class="cta-main">COMEÇAR A DEMOLIÇÃO</span>
-          <span class="cta-sub">clique ou toque para entrar</span>
+          <span class="cta-main">ENTRAR NO PÁTIO</span>
+          <span class="cta-sub">clique ou toque para começar</span>
         </button>
         <div class="start-meta">
-          <div class="meta-item"><b>OBJETIVO</b><span>Reduzir o carro a 100% de dano</span></div>
-          <div class="meta-item"><b>FERRAMENTA</b><span>Marreta de demolição 8 kg</span></div>
+          <div class="meta-item"><b>OBJETIVO</b><span>Dirigir, bater e desmanchar tudo</span></div>
+          <div class="meta-item"><b>ARSENAL</b><span>Marreta 8 kg + 6 veículos</span></div>
         </div>
         <div class="start-foot">
           <span id="quality-tag">QUALIDADE AUTO</span>
@@ -54,18 +54,18 @@
           <div class="logo-mark">SZ</div>
           <div>
             <div class="hud-name">SUCATA ZERO</div>
-            <div class="hud-sub">PÁTIO 09 · DEMOLIÇÃO LIVRE</div>
+            <div class="hud-sub">PÁTIO 09 · FLORESTA LIVRE</div>
           </div>
         </div>
         <div class="hud-top-right">
           <button id="sound-btn" class="hud-pill" title="Som (M)">SOM ON</button>
-          <button id="reset-btn" class="hud-pill" title="Novo carro (R)">NOVO CARRO</button>
+          <button id="reset-btn" class="hud-pill" title="Rebocar veículo (R)">REBOCAR</button>
         </div>
       </header>
 
       <div class="damage-panel">
         <div class="damage-head">
-          <span>DANO TOTAL</span>
+          <span><em id="target-name">HATCH TURBO</em> · DANO</span>
           <span id="damage-pct">0%</span>
         </div>
         <div class="damage-track"><i id="damage-fill"></i><em id="damage-ghost"></em></div>
@@ -88,13 +88,24 @@
 
       <div class="hud-bottom">
         <div class="hints">
-          <div><kbd>WASD</kbd> MOVER</div>
-          <div><kbd>MOUSE</kbd> OLHAR</div>
+          <div><kbd>WASD</kbd> MOVER / DIRIGIR</div>
+          <div><kbd>E</kbd> ENTRAR / SAIR</div>
           <div><kbd>CLIQUE</kbd> MARTELAR</div>
-          <div><kbd>R</kbd> NOVO CARRO</div>
-          <div><kbd>M</kbd> SOM</div>
+          <div><kbd>ESPAÇO</kbd> FREIO DE MÃO</div>
+          <div><kbd>R</kbd> REBOCAR</div>
         </div>
-        <div id="impact-hint">Mire no carro e martele</div>
+        <div id="impact-hint">Mire no veículo e martele</div>
+      </div>
+
+      <div id="enter-hint" class="hidden"><kbd>E</kbd> ENTRAR · <b id="enter-name">VEÍCULO</b></div>
+
+      <div id="drive-ui" class="hidden">
+        <div class="speedo">
+          <b id="speed-val">0</b>
+          <span>KM/H</span>
+          <em id="gear-val">N</em>
+        </div>
+        <button id="exit-btn" title="Sair do veículo (E)">SAIR <kbd>E</kbd></button>
       </div>
 
       <div id="mobile-ui">

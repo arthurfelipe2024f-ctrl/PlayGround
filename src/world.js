@@ -40,12 +40,12 @@ export function buildWorld(scene, renderer, quality = {}) {
   sun.castShadow = true;
   const sm = quality.lowShadows ? 1024 : 2048;
   sun.shadow.mapSize.set(sm, sm);
-  sun.shadow.camera.left = -11;
-  sun.shadow.camera.right = 11;
-  sun.shadow.camera.top = 11;
-  sun.shadow.camera.bottom = -11;
+  sun.shadow.camera.left = -16;
+  sun.shadow.camera.right = 16;
+  sun.shadow.camera.top = 16;
+  sun.shadow.camera.bottom = -16;
   sun.shadow.camera.near = 12;
-  sun.shadow.camera.far = 80;
+  sun.shadow.camera.far = 90;
   sun.shadow.bias = -0.00035;
   sun.shadow.normalBias = 0.022;
   sun.shadow.radius = quality.lowShadows ? 2 : 4;
@@ -210,12 +210,13 @@ export function buildWorld(scene, renderer, quality = {}) {
   });
   const fenceR = 30;
   const fenceH = 2.5;
-  const fenceSegments = 16;
+  const fenceSegments = 18;
+  const gateOpen = (x, z) => z > 12 || z < -27 || (Math.abs(z) < 3.4 && Math.abs(x) > 27);
   for (let i = 0; i < fenceSegments; i++) {
     const a = (i / fenceSegments) * Math.PI * 2;
     const x = Math.cos(a) * fenceR;
     const z = Math.sin(a) * fenceR;
-    if (z > 12) continue; // open toward camera
+    if (gateOpen(x, z)) continue; // openings toward the forest
     const seg = new THREE.Mesh(new THREE.PlaneGeometry((Math.PI * 2 * fenceR) / fenceSegments, fenceH), chainMat);
     seg.position.set(x, fenceH / 2 + 0.05, z);
     seg.rotation.y = -a + Math.PI / 2;
@@ -227,7 +228,7 @@ export function buildWorld(scene, renderer, quality = {}) {
     const a = (i / fenceSegments) * Math.PI * 2;
     const x = Math.cos(a) * fenceR;
     const z = Math.sin(a) * fenceR;
-    if (z > 12) continue;
+    if (gateOpen(x, z)) continue;
     const post = new THREE.Mesh(postGeo, postMat);
     post.position.set(x, 1.45, z);
     group.add(post);
@@ -484,6 +485,10 @@ export function buildWorld(scene, renderer, quality = {}) {
 
   const api = {
     group, sun, hemi, sunDir, envRT, skyTex,
+    setSunFocus(x, z) {
+      sun.target.position.set(x, 0.6, z);
+      sun.position.set(x + sunDir.x * 42, sunDir.y * 42, z + sunDir.z * 42);
+    },
     update(time, dt, camera) {
       // dust drift
       const p = dustGeo.attributes.position;
