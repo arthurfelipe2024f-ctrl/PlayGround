@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#171a16" />
+  <title>FRONTLINE 44 — Operação Overlord</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game" aria-label="Campo de batalha 3D"></div>
+  <div class="film-grain"></div>
+  <div class="vignette"></div>
+  <main id="shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Frontline 44"><span class="brand-mark">F<span>44</span></span><span class="brand-name">FRONTLINE <b>’44</b></span></a>
+      <div class="top-links"><span class="live-dot"></span><span>CAMPO DE BATALHA</span><i></i><span>EUROPA · 1944</span></div>
+      <button class="sound-toggle" id="soundToggle" aria-label="Ativar ou desativar áudio"><span class="sound-bars"><b></b><b></b><b></b><b></b></span><span id="soundLabel">SOM LIGADO</span></button>
+    </header>
+
+    <section class="hero" id="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> OPERAÇÃO OVERLORD <span class="eyebrow-date">06 JUNHO 1944</span></div>
+        <h1>O DIA<br /><em>MAIS LONGO.</em></h1>
+        <p class="hero-desc">A Normandia espera. Avance pelas linhas inimigas, reúna seu esquadrão e mude o curso da história.</p>
+        <div class="mode-select" role="group" aria-label="Escolha o modo de jogo">
+          <button class="mode-card selected" data-mode="ai"><span class="mode-icon">◈</span><span class="mode-copy"><b>CAMPANHA</b><small>Você contra a linha de frente</small></span><span class="mode-check">✓</span></button>
+          <button class="mode-card" data-mode="multi"><span class="mode-icon">⌘</span><span class="mode-copy"><b>ESQUADRÃO</b><small>Multiplayer · sala local</small></span><span class="mode-check">✓</span></button>
+        </div>
+        <div id="lobbyHint" class="lobby-hint" hidden>Abra outra aba deste jogo para encontrar aliados na mesma sala.</div>
+        <button id="deploy" class="deploy-button"><span>IR PARA O FRONT</span><b>→</b></button>
+        <div class="hero-footnote"><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span> MOVER <i>·</i> <span class="keycap">MOUSE</span> MIRAR <i>·</i> <span class="keycap">CLIQUE</span> DISPARAR</div>
+      </div>
+      <div class="mission-card"><div class="mission-top"><span>MISSÃO ATIVA</span><span class="mission-tag">D-DAY</span></div><div class="mission-map"><div class="map-grid"></div><div class="map-coast"></div><div class="map-route"></div><span class="map-pin pin-a">A</span><span class="map-pin pin-b">B</span><span class="map-player">▲</span><span class="map-coord">49°20′N &nbsp; 00°52′W</span></div><div class="mission-name">SECTOR COLLEVILLE</div><div class="mission-meta"><span><b>01</b> OBJETIVO</span><span><b>06</b> ALIADOS</span><span><b>∞</b> REFORÇOS</span></div></div>
+      <div class="hero-bottom"><div><span class="bottom-label">TEATRO DE OPERAÇÕES</span><b>NORMANDIA, FRANÇA</b></div><div class="weather"><span class="weather-icon">☁</span><span><b>CHUVA LEVE</b><small>VISIBILIDADE 84%</small></span></div><div class="bottom-edition">RECRIAÇÃO HISTÓRICA <b>·</b> EXPERIÊNCIA INTERATIVA</div></div>
+    </section>
+
+    <section id="hud" class="hud" hidden>
+      <div class="hud-top"><div class="objective"><span class="objective-icon">✣</span><span><small>OBJETIVO ATUAL</small><b id="objectiveText">CAPTURE A IGREJA</b></span><div class="objective-progress"><span id="objectiveFill"></span></div></div><div class="match-info"><span id="matchClock">06:42</span><i></i><span>COLLEVILLE-SUR-MER</span></div><div class="team-score"><span class="score-blue" id="blueScore">06</span><small>—</small><span class="score-red" id="redScore">04</span></div></div>
+      <div class="center-message" id="centerMessage"><span>SETOR CONTESTADO</span><b>AVANCE ATÉ A IGREJA</b></div>
+      <div class="hit-marker" id="hitMarker">×</div>
+      <div class="crosshair"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="hud-bottom"><div class="soldier-card"><div class="soldier-avatar">✦</div><div class="soldier-info"><b>J. MILLER</b><small>FUZILEIRO · 1ª DIVISÃO</small></div><div class="health-wrap"><div class="health-line"><span id="healthFill"></span></div><small><b id="healthValue">100</b> HP</small></div></div><div class="squad-status"><span class="squad-title">ESQUADRÃO <b id="squadCount">04</b></span><div class="squad-dots"><i class="alive"></i><i class="alive"></i><i class="alive"></i><i></i></div></div><div class="ammo-card"><div class="weapon-name"><span>▰</span> M1 GARAND <small>SEMIAUTO</small></div><div class="ammo-count"><b id="ammoValue">08</b><i>/</i><span id="reserveValue">056</span></div><div class="ammo-note" id="ammoNote">CLIP EM USO</div></div></div>
+      <div class="kill-feed" id="killFeed"></div><div class="reload-indicator" id="reloadIndicator" hidden>RECARREGANDO <span></span></div><div class="game-prompt" id="gamePrompt"><span>ESC</span> PAUSAR <i>·</i> <span>R</span> RECARREGAR <i>·</i> <span>SHIFT</span> CORRER</div>
+      <div class="pause-panel" id="pausePanel" hidden><div class="pause-eyebrow">FRONTLINE ’44</div><h2>PAUSA<br /><em>NO FRONT.</em></h2><p>O combate aguarda suas ordens.</p><button id="resume">RETOMAR COMBATE <b>→</b></button><button id="exitGame">VOLTAR AO MENU</button></div>
+      <div class="touch-controls"><div class="touch-stick" id="touchStick"><span></span></div><button id="touchFire">FOGO</button><button id="touchReload">R</button></div>
+    </section>
+    <footer class="site-footer"><span>© 1944 · FORÇAS ALIADAS</span><span>UMA EXPERIÊNCIA DE CAMPO DE BATALHA</span><span class="footer-mark">F44</span></footer>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
