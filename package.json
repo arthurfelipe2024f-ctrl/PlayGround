@@ -1,4 +1,10 @@
 {
-  "scripts": {"dev":"python3 -m http.server 3002","start":"python3 -m http.server 3002"},
+  "name": "neon-horizon-static",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "python3 -m http.server 3000 --directory dist",
+    "start": "python3 -m http.server 3000 --directory dist"
+  },
   "dependencies": {}
 }
