@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#08110d" />
+  <meta name="description" content="GTA BRASIL REAL LIFE — simulador de vida brasileira em mundo aberto 3D." />
+  <title>GTA BRASIL REAL LIFE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2308110d'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23f5c542'/%3E%3Ctext x='32' y='39' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='22' fill='%2308110d'%3EGT%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="is-loading">
+  <div id="app">
+    <canvas id="game" aria-label="Mundo aberto 3D"></canvas>
+    <div id="weather-layer"></div>
+    <div id="lightning"></div>
+    <div id="vignette"></div>
+    <div id="fade"></div>
+
+    <!-- ================= LOADING ================= -->
+    <section id="loading" class="screen loading-screen">
+      <div class="loading-inner">
+        <div class="loading-mark"><span>GTA</span> BRASIL</div>
+        <div class="loading-sub">REAL LIFE</div>
+        <div class="loading-bar"><span id="loading-fill"></span></div>
+        <div id="loading-text" class="loading-text">Preparando o mundo...</div>
+        <div class="loading-hint">Dica: a vida é mais fácil com dinheiro no bolso.</div>
+      </div>
+    </section>
+
+    <!-- ================= START ================= -->
+    <section id="start" class="screen start-screen hidden">
+      <div class="start-shade"></div>
+      <div class="start-card">
+        <div class="brand-kicker">UM MUNDO ABERTO BRASILEIRO</div>
+        <h1 class="start-title"><span>GTA</span> BRASIL <em>REAL LIFE</em></h1>
+        <p class="start-lead">Praia, favela, centro, sertão e asfalto. Viva um dia de cada vez em uma cidade que nunca para — e que cobra caro por cada erro.</p>
+        <div class="start-actions">
+          <button id="btn-new" class="btn btn-primary"><span>▶</span> Jogar agora</button>
+          <button id="btn-continue" class="btn btn-ghost hidden">Continuar jogo</button>
+        </div>
+        <div class="feature-chips">
+          <span>🌆 Cidade viva</span><span>🚗 40+ veículos</span><span>🏠 Interiores</span>
+          <span>👮 Polícia</span><span>🌧 Clima dinâmico</span><span>📱 Smartphone</span>
+        </div>
+        <div class="start-options">
+          <label>Gráficos
+            <select id="quality-select">
+              <option value="low">Baixo — máximo FPS</option>
+              <option value="medium">Médio — equilibrado</option>
+              <option value="high">Alto — recomendado</option>
+              <option value="ultra">Ultra — PC potente</option>
+            </select>
+          </label>
+          <span id="gpu-note" class="gpu-note"></span>
+        </div>
+        <div class="controls-grid start-controls">
+          <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Mover</span></div>
+          <div><kbd>Shift</kbd><span>Correr</span></div>
+          <div><kbd>Espaço</kbd><span>Pular / freio de mão</span></div>
+          <div><kbd>E</kbd><span>Interagir / entrar</span></div>
+          <div><kbd>P</kbd><span>Celular</span></div>
+          <div><kbd>M</kbd><span>Mapa</span></div>
+          <div><kbd>Mouse</kbd><span>Olhar</span></div>
+          <div><kbd>Esc</kbd><span>Pausar</span></div>
+        </div>
+        <p class="start-disclaimer">Obra de ficção. Pessoas, empresas, facções e ocorrências são fictícias. Jogue com responsabilidade.</p>
+      </div>
+    </section>
+
+    <!-- ================= HUD ================= -->
+    <div id="hud" class="hidden">
+      <div class="hud-top-left">
+        <div class="logo-mini">GTA <b>BRASIL</b> <i>REAL LIFE</i></div>
+        <div class="clock-line">
+          <span id="hud-clock">17:00</span>
+          <span id="hud-day">Dia 1</span>
+          <span id="hud-weather">☀ Céu limpo</span>
+        </div>
+        <div id="hud-district" class="district-line">Copacabana</div>
+        <div id="wallet" class="wallet">
+          <div><span class="wallet-label">DINHEIRO</span><b id="hud-cash">R$ 1.250,00</b></div>
+          <div><span class="wallet-label">BANCO</span><b id="hud-bank">R$ 4.800,00</b></div>
+        </div>
+      </div>
+
+      <div class="hud-top-center">
+        <div id="hud-wanted" class="wanted" title="Nível de procurado"></div>
+        <div id="mission-banner" class="mission-banner hidden"></div>
+      </div>
+
+      <div class="hud-top-right">
+        <div class="minimap-wrap">
+          <div class="minimap-ring"></div>
+          <canvas id="minimap" width="220" height="220"></canvas>
+          <div class="minimap-n">N</div>
+          <div id="objective-card" class="objective-card">
+            <div class="objective-head"><span class="dot"></span> OBJETIVO</div>
+            <div id="objective-title">Explore a cidade</div>
+            <div id="objective-dist" class="objective-dist"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-left-bottom">
+        <div class="vitals">
+          <div class="stat" data-stat="hunger"><span class="stat-icon">🍽</span><div class="stat-bar"><i id="stat-hunger"></i></div><span id="stat-hunger-value">88</span></div>
+          <div class="stat" data-stat="thirst"><span class="stat-icon">💧</span><div class="stat-bar"><i id="stat-thirst"></i></div><span id="stat-thirst-value">82</span></div>
+          <div class="stat" data-stat="energy"><span class="stat-icon">⚡</span><div class="stat-bar"><i id="stat-energy"></i></div><span id="stat-energy-value">90</span></div>
+          <div class="stat" data-stat="hygiene"><span class="stat-icon">🧼</span><div class="stat-bar"><i id="stat-hygiene"></i></div><span id="stat-hygiene-value">86</span></div>
+          <div class="stat" data-stat="health"><span class="stat-icon">❤️</span><div class="stat-bar"><i id="stat-health"></i></div><span id="stat-health-value">100</span></div>
+          <div class="stat" data-stat="mood"><span class="stat-icon">🙂</span><div class="stat-bar"><i id="stat-mood"></i></div><span id="stat-mood-value">78</span></div>
+          <div class="stat small" data-stat="fitness"><span class="stat-icon">🏋️</span><div class="stat-bar"><i id="stat-fitness"></i></div><span id="stat-fitness-value">24</span></div>
+        </div>
+      </div>
+
+      <div id="speedo" class="speedo hidden">
+        <div class="speedo-top"><span id="vehicle-name">Veículo</span><span id="speed-value">0</span><small>km/h</small></div>
+        <div class="fuel-bar"><i id="fuel-fill"></i></div>
+        <div class="speedo-hint">F buzina · L faróis · E sair</div>
+      </div>
+
+      <div id="context-prompt" class="context-prompt hidden">
+        <kbd>E</kbd><span id="context-label">Interagir</span>
+      </div>
+
+      <div id="notifications" class="notifications"></div>
+
+      <div class="hud-actions">
+        <button id="btn-phone" class="round-btn" title="Celular (P)">📱</button>
+        <button id="btn-map" class="round-btn" title="Mapa (M)">🗺</button>
+        <button id="btn-help" class="round-btn" title="Ajuda (H)">?</button>
+        <button id="btn-pause" class="round-btn" title="Pausar (Esc)">Ⅱ</button>
+      </div>
+
+      <div class="hint-bar">
+        <span><kbd>WASD</kbd> mover</span>
+        <span><kbd>Shift</kbd> correr</span>
+        <span><kbd>E</kbd> interagir</span>
+        <span><kbd>P</kbd> celular</span>
+        <span><kbd>Esc</kbd> pausar</span>
+      </div>
+
+      <div id="location-banner" class="location-banner hidden"></div>
+      <div id="interior-label" class="interior-label hidden"></div>
+    </div>
+
+    <!-- ================= PHONE ================= -->
+    <div id="phone" class="phone hidden">
+      <div class="phone-frame">
+        <div class="phone-speaker"></div>
+        <div class="phone-status"><span id="phone-time">17:00</span><span>GTA FONE 5G</span><span id="phone-battery">100%</span></div>
+        <div class="phone-header">
+          <div class="phone-app-title" id="phone-app-title">Início</div>
+          <button id="phone-close" class="phone-close" title="Fechar (P)">×</button>
+        </div>
+        <div class="phone-body">
+          <section class="phone-panel" data-panel="home">
+            <div class="phone-hero">
+              <div class="phone-avatar">R</div>
+              <div><div class="phone-name">Rafael “Rafa” Souza</div><div class="phone-sub">Morador de Copacabana · Nível 1</div></div>
+            </div>
+            <div class="phone-balance-card">
+              <div><span>DINHEIRO</span><b id="phone-cash">R$ 1.250,00</b></div>
+              <div><span>BANCO</span><b id="phone-bank">R$ 4.800,00</b></div>
+            </div>
+            <div class="phone-grid">
+              <button data-quick="bank">💳<span>Banco</span></button>
+              <button data-quick="jobs">💼<span>Trabalhos</span></button>
+              <button data-quick="map">🗺<span>Mapa</span></button>
+              <button data-quick="properties">🏠<span>Imóveis</span></button>
+              <button data-quick="messages">💬<span>Mensagens</span></button>
+              <button data-quick="save">💾<span>Salvar</span></button>
+            </div>
+            <div class="phone-section-title">STATUS DE HOJE</div>
+            <div id="phone-status-list" class="phone-status-list"></div>
+            <div class="phone-section-title">DICA</div>
+            <div class="phone-tip" id="phone-tip">Pressione E perto de portas, carros e pessoas. A cidade reage a tudo.</div>
+          </section>
+
+          <section class="phone-panel hidden" data-panel="map">
+            <div class="phone-section-title">MAPA DA CIDADE</div>
+            <div class="phone-map-wrap">
+              <canvas id="phone-map" width="680" height="680"></canvas>
+            </div>
+            <div class="phone-map-legend">
+              <span><i class="lg player"></i>Você</span><span><i class="lg obj"></i>Objetivo</span><span><i class="lg car"></i>Veículos</span><span><i class="lg shop"></i>Comércio</span>
+            </div>
+            <div class="phone-tip">Toque no mapa para marcar um ponto de referência.</div>
+          </section>
+
+          <section class="phone-panel hidden" data-panel="bank">
+            <div class="phone-section-title">BANCO VERDE</div>
+            <div class="phone-balance-card big">
+              <div><span>CONTA CORRENTE</span><b id="bank-balance">R$ 4.800,00</b></div>
+              <div><span>CARTEIRA</span><b id="bank-cash">R$ 1.250,00</b></div>
+            </div>
+            <div class="bank-actions">
+              <label>Valor
+                <input id="bank-amount" type="number" inputmode="decimal" min="1" step="10" value="100" />
+              </label>
+              <div class="bank-buttons">
+                <button id="btn-deposit" class="btn-mini">Depositar</button>
+                <button id="btn-withdraw" class="btn-mini ghost">Sacar</button>
+                <button id="btn-deposit-all" class="btn-mini ghost">Tudo</button>
+              </div>
+            </div>
+            <div class="phone-section-title">PIX RÁPIDO</div>
+            <div class="pix-contacts">
+              <button data-pix="Dona Neide" data-value="50">👵 Dona Neide<br><small>R$ 50</small></button>
+              <button data-pix="RangoJá" data-value="120">🛵 RangoJá<br><small>R$ 120</small></button>
+              <button data-pix="Academia Corpo Carioca" data-value="89">🏋️ Academia<br><small>R$ 89</small></button>
+            </div>
+            <div class="phone-tip">Sem saldo? Aceite um trabalho no app Trabalhos. O aluguel vence todo dia.</div>
+          </section>
+
+          <section class="phone-panel hidden" data-panel="jobs">
+            <div class="phone-section-title">TRABALHOS DISPONÍVEIS</div>
+            <div id="jobs-list" class="phone-list"></div>
+            <button id="btn-cancel-job" class="btn-mini danger hidden">Cancelar trabalho atual</button>
+            <div class="phone-tip">Siga o marcador amarelo no mapa. Trabalhos pagam mais conforme você sobe de nível.</div>
+          </section>
+
+          <section class="phone-panel hidden" data-panel="properties">
+            <div class="phone-section-title">IMÓVEIS & NEGÓCIOS</div>
+            <div id="properties-list" class="phone-list"></div>
+            <div class="phone-tip">Imóveis geram renda diária no banco. A kitnet já é sua.</div>
+          </section>
+
+          <section class="phone-panel hidden" data-panel="messages">
+            <div class="phone-section-title">MENSAGENS</div>
+            <div id="messages-list" class="messages-list"></div>
+            <div class="phone-tip">Mensagens são geradas pela cidade e pelas suas ações.</div>
+          </section>
+
+          <section class="phone-panel hidden" data-panel="settings">
+            <div class="phone-section-title">CONFIGURAÇÕES</div>
+            <label class="switch-row"><span>Câmera em primeira pessoa</span><input id="set-first-person" type="checkbox" /></label>
+            <label class="switch-row"><span>Som</span><input id="set-sound" type="checkbox" checked /></label>
+            <label class="switch-row"><span>Controles na tela (mobile)</span><input id="set-touch" type="checkbox" /></label>
+            <div class="settings-block">
+              <span>Gráficos: <b id="set-quality-label">Alto</b></span>
+              <small>Alterar a qualidade exige recarregar a página.</small>
+              <select id="set-quality">
+                <option value="low">Baixo</option><option value="medium">Médio</option><option value="high">Alto</option><option value="ultra">Ultra</option>
+              </select>
+            </div>
+            <div class="settings-block">
+              <button id="btn-save" class="btn-mini">Salvar jogo</button>
+              <button id="btn-reset" class="btn-mini danger">Apagar save e reiniciar</button>
+            </div>
+            <div class="phone-tip">O jogo salva automaticamente a cada 30 segundos.</div>
+          </section>
+        </div>
+        <nav class="phone-nav">
+          <button data-tab="home" class="active">🏠<span>Início</span></button>
+          <button data-tab="map">🗺<span>Mapa</span></button>
+          <button data-tab="bank">💳<span>Banco</span></button>
+          <button data-tab="jobs">💼<span>Trabalhos</span></button>
+          <button data-tab="settings">⚙<span>Ajustes</span></button>
+        </nav>
+        <div class="phone-home-bar"></div>
+      </div>
+    </div>
+
+    <!-- ================= DIALOGUE ================= -->
+    <div id="dialogue" class="dialogue hidden">
+      <div class="dialogue-portrait"><div id="dialogue-avatar">👤</div></div>
+      <div class="dialogue-box">
+        <div class="dialogue-head">
+          <div><b id="dialogue-name">João Silva</b><span id="dialogue-meta">32 anos · Vendedor · Copacabana</span></div>
+          <button id="dialogue-close" class="phone-close">×</button>
+        </div>
+        <div id="dialogue-text" class="dialogue-text">...</div>
+        <div id="dialogue-options" class="dialogue-options">
+          <button data-talk="chat">💬 Puxar papo</button>
+          <button data-talk="compliment">😊 Elogiar</button>
+          <button data-talk="football">⚽ Futebol</button>
+          <button data-talk="district">📍 Bairro</button>
+          <button data-talk="bye" class="danger">Despedir</button>
+        </div>
+        <div class="dialogue-footer"><span id="dialogue-affinity">Afinidade 0</span><span>Os NPCs lembram de você nesta sessão.</span></div>
+      </div>
+    </div>
+
+    <!-- ================= FISHING ================= -->
+    <div id="fishing" class="fishing hidden">
+      <div class="fishing-card">
+        <div class="fishing-title">🎣 PESCARIA</div>
+        <p>Pressione <kbd>Espaço</kbd> quando o peixe estiver na área verde.</p>
+        <div class="fishing-track">
+          <div id="fishing-zone" class="fishing-zone"></div>
+          <div id="fishing-marker" class="fishing-marker">🐟</div>
+        </div>
+        <div class="fishing-footer"><span id="fishing-status">Esperando o peixe...</span><span>Esc para desistir</span></div>
+      </div>
+    </div>
+
+    <!-- ================= PAUSE ================= -->
+    <div id="pause" class="pause hidden">
+      <div class="pause-card">
+        <div class="brand-kicker">JOGO PAUSADO</div>
+        <h2>GTA BRASIL <em>REAL LIFE</em></h2>
+        <div class="pause-stats" id="pause-stats"></div>
+        <div class="pause-actions">
+          <button id="btn-resume" class="btn btn-primary">Continuar</button>
+          <button id="btn-pause-save" class="btn btn-ghost">Salvar jogo</button>
+          <button id="btn-pause-phone" class="btn btn-ghost">Abrir celular</button>
+          <button id="btn-pause-help" class="btn btn-ghost">Controles & ajuda</button>
+          <button id="btn-pause-reset" class="btn btn-ghost danger">Recomeçar do zero</button>
+        </div>
+        <div class="pause-footer">O mundo pausa enquanto você respira. Aproveite.</div>
+      </div>
+    </div>
+
+    <!-- ================= HELP ================= -->
+    <div id="help" class="pause help hidden">
+      <div class="pause-card help-card">
+        <div class="brand-kicker">MANUAL DE SOBREVIVÊNCIA</div>
+        <h2>Como viver no Brasil</h2>
+        <div class="help-grid">
+          <div><h3>Movimento</h3><p><kbd>WASD</kbd> andar, <kbd>Shift</kbd> correr, <kbd>Espaço</kbd> pular. Mouse gira a câmera. No celular use o analógico e arraste a tela.</p></div>
+          <div><h3>Interação</h3><p><kbd>E</kbd> entra em carros, portas, conversa com NPCs, adota animais e usa lojas. O prompt na tela mostra o que está disponível.</p></div>
+          <div><h3>Veículos</h3><p><kbd>W/S</kbd> acelera e freia, <kbd>A/D</kbd> vira, <kbd>Espaço</kbd> freio de mão, <kbd>F</kbd> buzina, <kbd>L</kbd> faróis. Postos de gasolina ficam na orla e no centro.</p></div>
+          <div><h3>Dinheiro</h3><p>Celular → Trabalhos. Entregas, táxi, corrida e pesca pagam. Banco Verde aceita depósito, saque e PIX. Imóveis rendem aluguel diário.</p></div>
+          <div><h3>Necessidades</h3><p>Fome, sede, energia, higiene e humor caem com o tempo. Coma, beba, durma na kitnet ou no hotel, tome banho e treine na academia.</p></div>
+          <div><h3>Polícia</h3><p>Crimes aumentam as estrelas. Fique longe dos policiais até esfriar, pague fiança na delegacia ou seja preso. Multas de radar e sinal vermelho saem do bolso.</p></div>
+        </div>
+        <button id="btn-help-close" class="btn btn-primary">Entendi</button>
+      </div>
+    </div>
+
+    <!-- ================= MOBILE ================= -->
+    <div id="touch-ui" class="touch-ui hidden">
+      <div id="joystick" class="joystick"><div id="joystick-knob" class="joystick-knob"></div></div>
+      <div class="touch-actions">
+        <button id="touch-interact" class="touch-btn big">E</button>
+        <button id="touch-run" class="touch-btn">RUN</button>
+        <button id="touch-jump" class="touch-btn">↑</button>
+        <button id="touch-phone" class="touch-btn small">📱</button>
+      </div>
+      <div id="look-area" class="look-area"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
