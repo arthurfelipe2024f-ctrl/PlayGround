@@ -1,4 +1,40 @@
-# PlayGround
+# SUCATA ZERO
+
+Simulador 3D de demolição de carros em um pátio de sucata. Todo o cenário, o sedan, o martelo, as texturas, os efeitos e o áudio são gerados proceduralmente com Three.js — sem modelos ou arquivos de mídia externos.
+
+## Como jogar
+
+- **WASD / setas** — andar
+- **Shift** — correr
+- **Mouse** — olhar (clique na tela para capturar o cursor)
+- **Clique / Espaço** — martelar
+- **R** — posicionar um carro novo
+- **M** — ligar/desligar o som
+- **F** — mostrar/ocultar o contador de FPS
+
+No celular, use o diretório virtual à esquerda e o botão **MARTELAR** à direita. Arraste na tela para olhar em volta.
+
+O objetivo é levar o dano total a **100%**: amasse a lataria, estilhace os vidros, arranque para-choques, rodas, faróis, retrovisores e detalhes. Combos e peças arrancadas rendem pontos extras. Ao final, o resultado mostra pontuação, marteladas, tempo e maior combo.
+
+## Executar
+
+```bash
+npm install
+npm run dev
+```
+
+Abra `http://localhost:3002`. Para gerar a versão de produção:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Stack
+
+- Three.js 0.187
+- Vite 7
+- Modelagem, texturas em canvas, shaders de pós-processamento e áudio sintetizado proceduralmente
 
 <!-- omgithub:readme:start -->
 ## 🚀 Build, play, and remix with OMGithub

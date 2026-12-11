@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c0b0a" />
+    <meta name="description" content="SUCATA ZERO — simulador realista de demolição de carros." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230c0b0a'/%3E%3Cpath d='M10 44h44v8H10zM15 20h34l7 16H8z' fill='%23ff6a2a'/%3E%3C/svg%3E" />
+    <title>SUCATA ZERO — Simulador de Demolição</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <div id="grain" aria-hidden="true"></div>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <!-- LOADING -->
+    <section id="loader" class="screen">
+      <div class="loader-inner">
+        <div class="kicker">PATIO DE DEMOLICAO · SETOR 09</div>
+        <h1 class="brand small">SUCATA<span>ZERO</span></h1>
+        <div class="load-track"><i id="load-fill"></i></div>
+        <p id="load-text">AQUECENDO O METAL…</p>
+      </div>
+    </section>
+
+    <!-- START -->
+    <section id="start" class="screen hidden">
+      <div class="start-shade"></div>
+      <div class="start-content">
+        <div class="kicker">SIMULADOR DE DEMOLICAO · v1.0</div>
+        <h1 class="brand">SUCATA<span>ZERO</span></h1>
+        <p class="tagline">Cada painel tem memoria.<br />O martelo tem a ultima palavra.</p>
+        <button id="start-btn" class="cta">
+          <span class="cta-main">COMEÇAR A DEMOLIÇÃO</span>
+          <span class="cta-sub">clique ou toque para entrar</span>
+        </button>
+        <div class="start-meta">
+          <div class="meta-item"><b>OBJETIVO</b><span>Reduzir o carro a 100% de dano</span></div>
+          <div class="meta-item"><b>FERRAMENTA</b><span>Marreta de demolição 8 kg</span></div>
+        </div>
+        <div class="start-foot">
+          <span id="quality-tag">QUALIDADE AUTO</span>
+          <button id="start-sound" class="icon-btn" title="Som">SOM: LIGADO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HUD -->
+    <main id="hud" class="hidden">
+      <header class="hud-top">
+        <div class="hud-brand">
+          <div class="logo-mark">SZ</div>
+          <div>
+            <div class="hud-name">SUCATA ZERO</div>
+            <div class="hud-sub">PÁTIO 09 · DEMOLIÇÃO LIVRE</div>
+          </div>
+        </div>
+        <div class="hud-top-right">
+          <button id="sound-btn" class="hud-pill" title="Som (M)">SOM ON</button>
+          <button id="reset-btn" class="hud-pill" title="Novo carro (R)">NOVO CARRO</button>
+        </div>
+      </header>
+
+      <div class="damage-panel">
+        <div class="damage-head">
+          <span>DANO TOTAL</span>
+          <span id="damage-pct">0%</span>
+        </div>
+        <div class="damage-track"><i id="damage-fill"></i><em id="damage-ghost"></em></div>
+        <div class="damage-foot">
+          <span id="damage-state">INTEGRIDADE TOTAL</span>
+          <span>PONTOS <b id="score">0</b></span>
+        </div>
+      </div>
+
+      <div class="target-panel">
+        <div class="target-label">PEÇAS RESTANTES</div>
+        <ul id="parts-list"></ul>
+      </div>
+
+      <div id="combo" class="combo"><span id="combo-x">x2</span><small>COMBO</small></div>
+      <div id="crosshair"><i></i><em></em></div>
+      <div id="hitmarker"></div>
+      <div id="floaters"></div>
+      <div id="toast"></div>
+
+      <div class="hud-bottom">
+        <div class="hints">
+          <div><kbd>WASD</kbd> MOVER</div>
+          <div><kbd>MOUSE</kbd> OLHAR</div>
+          <div><kbd>CLIQUE</kbd> MARTELAR</div>
+          <div><kbd>R</kbd> NOVO CARRO</div>
+          <div><kbd>M</kbd> SOM</div>
+        </div>
+        <div id="impact-hint">Mire no carro e martele</div>
+      </div>
+
+      <div id="mobile-ui">
+        <div id="stick"><div id="stick-knob"></div></div>
+        <button id="hit-btn"><span>MARTELAR</span></button>
+      </div>
+    </main>
+
+    <!-- COMPLETE -->
+    <section id="complete" class="screen hidden">
+      <div class="complete-card">
+        <div class="kicker" id="complete-kicker">DESMANCHE CONCLUÍDO</div>
+        <h2 id="complete-title">CARRO ZERO</h2>
+        <div class="complete-stats">
+          <div><b id="stat-score">0</b><span>PONTOS</span></div>
+          <div><b id="stat-hits">0</b><span>MARTELADAS</span></div>
+          <div><b id="stat-time">0:00</b><span>TEMPO</span></div>
+          <div><b id="stat-best">—</b><span>MAIOR COMBO</span></div>
+        </div>
+        <p id="complete-note">Ferro retorcido. Pintura no chão. Trabalho bem feito.</p>
+        <div class="complete-actions">
+          <button id="again-btn" class="cta"><span class="cta-main">NOVO CARRO</span><span class="cta-sub">mais uma sucata</span></button>
+          <button id="stay-btn" class="ghost-btn">CONTINUAR OLHANDO</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="fps" class="hidden"></div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
