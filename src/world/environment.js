@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { makeSkyDome } from './textures.js'
 import { canvasTexture, clamp, damp, lerp, mulberry32 } from '../core/utils.js'
 
-const DAY_SECONDS = 1440 // full 24h in 24 real minutes
+const DAY_SECONDS = 2880; // full 24h cycle now lasts 48 real minutes (slower day/night cycle)
 
 export class Environment {
   constructor(scene, renderer, quality = 'high') {

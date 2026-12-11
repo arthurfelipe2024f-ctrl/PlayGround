@@ -141,6 +141,7 @@ export class NPCManager {
     let x = home.x + Math.cos(jitterA) * jitterR
     let z = home.z + Math.sin(jitterA) * jitterR
     if (this.world.isBlocked(x, z, 0.5) || this.world.isWater(x, z)) { x = home.x; z = home.z }
+    const routine = this.routinePoints(home)
     return {
       identity,
       x, z, y: this.world.groundHeight(x, z),
@@ -148,6 +149,7 @@ export class NPCManager {
       speed: 0, anim: Math.random() * 6,
       state: 'walk', timer: 1 + Math.random() * 5,
       tx: x, tz: z, anchor: home,
+      home: routine.home, work: routine.work, meal: routine.meal, social: routine.social,
       walking: true, heightScale: identity.heightScale,
       widthScale: identity.widthScale,
       knocked: 0, mood: identity.mood,
@@ -155,6 +157,52 @@ export class NPCManager {
       hasUmbrella: identity.hasUmbrella,
       phase: Math.random() * 10,
     }
+  }
+
+  routinePoints(home) {
+    const ok = (a) => a && !this.world.isBlocked(a.x, a.z, 0.5) && !this.world.isWater(a.x, a.z)
+    const pick = (minD, maxD, avoid) => {
+      const anchors = this.world.crowdAnchors || []
+      for (let i = 0; i < anchors.length; i++) {
+        const a = anchors[i]
+        if (Math.hypot(a.x - home.x, a.z - home.z) < Math.max(minD, 14)) continue
+        if (avoid) {
+          const d = Math.hypot(a.x - avoid.x, a.z - avoid.z)
+          if (d < Math.max(minD, 14)) continue
+        }
+        if (ok(a)) return a
+      }
+      return home
+    }
+    return {
+      home,
+      work: pick(26, 340),
+      meal: pick(8, 160),
+      social: pick(8, 280),
+    }
+  }
+
+  routineTarget(n) {
+    const env = this.world.env
+    if (!env || !n.home) return null
+    const hour = env.timeOfDay
+    const id = n.identity
+    const s = id.schedule || { wake: 5.5, workStart: 7, workEnd: 16, sleep: 22 }
+    const at = (k) => { const p = n[k]; return p ? { x: p.x, z: p.z } : null }
+    if (hour < s.wake || hour > s.sleep) return at('home')
+    if (hour < s.workStart) return at('work')
+    if (hour >= 12 && hour < 13.5) return at('meal')
+    if (hour < s.workEnd) return null
+    if (hour >= 20) {
+      const socialJob = /lanchonete|restaurante|Garçom|comerciante|Vendedora|Cozinheira/.test(id.job || '')
+      const socialTrait = (id.traits || []).some(t => t === 'festeiro' || t === 'brincalhão' || t === 'sonhador')
+      if (socialJob || socialTrait) return at('social')
+    }
+    return at('home')
+  }
+
+  nextTarget(n) {
+    return this.routineTarget(n)
   }
 
   randomAnchor(minD = 18, maxD = 140) {
@@ -257,7 +305,7 @@ export class NPCManager {
       const isTalking = this.conversation === n
       if (distP > 230) {
         n.state = 'walk'
-        const p = this.randomAnchor(25, 170)
+        const p = this.nextTarget(n) || this.randomAnchor(25, 170)
         n.x = p.x; n.z = p.z; n.y = this.world.groundHeight(p.x, p.z)
         n.anchor = p
         n.tx = p.x; n.tz = p.z
@@ -268,7 +316,7 @@ export class NPCManager {
         n.knocked -= dt
         n.y = Math.max(this.world.groundHeight(n.x, n.z) - 0.2, n.y - dt * 4)
         if (n.knocked <= 0) {
-          const p = this.randomAnchor(30, 120)
+          const p = this.nextTarget(n) || this.randomAnchor(30, 120)
           n.x = p.x; n.z = p.z; n.y = this.world.groundHeight(p.x, p.z)
           n.state = 'walk'
           n.tx = p.x; n.tz = p.z
@@ -298,8 +346,8 @@ export class NPCManager {
             n.state = 'idle'
             n.timer = 0.8 + Math.random() * 3.5
             n.speed = 0
-            const na = this.randomAnchor(8, 60)
-            n.tx = na.x; n.tz = na.z
+            const na = this.nextTarget(n)
+            if (na) { n.tx = na.x; n.tz = na.z }
           } else {
             const sp = n.state === 'flee' ? 4.6 : rain > 0.25 ? 2.0 : 1.15 + Math.random() * 0.35
             n.speed = sp
@@ -309,17 +357,21 @@ export class NPCManager {
               n.x = nx; n.z = nz
               n.yaw = Math.atan2(dx, dz)
             } else {
-              const na = this.randomAnchor(8, 60)
+              const na = this.nextTarget(n) || this.randomAnchor(8, 60)
               n.tx = na.x; n.tz = na.z
             }
           }
         } else if (n.state === 'idle') {
           n.speed = 0
           if (n.timer <= 0) {
-            n.state = 'walk'
-            n.timer = 0.3
-            const na = this.randomAnchor(8, 60)
-            n.tx = na.x; n.tz = na.z
+            const na = this.nextTarget(n)
+            if (na) {
+              n.state = 'walk'
+              n.timer = 0.3
+              n.tx = na.x; n.tz = na.z
+            } else {
+              n.timer = 0.6
+            }
           }
         }
       }
