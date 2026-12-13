@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#071b20">
+  <title>Vice Coast — Costa Selvagem</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="Jogo de exploração em mundo aberto"></canvas>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">VC</div><div><strong>VICE COAST</strong><small>EDIÇÃO COSTA SELVAGEM</small></div></div>
+      <div class="top-center"><span class="live-dot"></span><span id="region-label">PALM CITY · CENTRO</span><i></i><span id="clock">16:42</span></div>
+      <button id="map-toggle" class="icon-button" aria-label="Alternar mapa">⌖</button>
+    </header>
+    <section class="mission-card" id="mission-card">
+      <div class="eyebrow"><span class="eyebrow-line"></span> CORRIDA CONTRA O RELÓGIO</div>
+      <h1 id="mission-title">Entrega na orla</h1>
+      <p id="mission-copy">Leve o pacote até o farol antes do pôr do sol.</p>
+      <div class="mission-progress"><div><span>ENTREGAS</span><strong id="delivery-count">0 / 3</strong></div><div class="progress-track"><span id="progress-fill"></span></div></div>
+      <div class="mission-distance"><span class="diamond">◆</span><span id="distance-label">1,2 km</span><small> ATÉ O DESTINO</small></div>
+    </section>
+    <div class="map-panel" id="map-panel"><div class="map-head"><span>MAPA DA COSTA</span><span class="map-north">N ↑</span></div><canvas id="minimap" width="240" height="180"></canvas><div class="map-footer"><span><b class="map-dot you"></b> VOCÊ</span><span><b class="map-dot goal"></b> DESTINO</span></div></div>
+    <section class="status-row">
+      <div class="status-chip"><span class="status-icon">◉</span><div><small>VEÍCULO</small><strong id="vehicle-label">A pé</strong></div></div>
+      <div class="status-chip"><span class="status-icon cash">＄</span><div><small>SALDO</small><strong id="cash-label">$ 1.250</strong></div></div>
+      <div class="status-chip wanted"><span class="status-icon">✦</span><div><small>PROCURADO</small><strong id="wanted-label">☆☆☆☆☆</strong></div></div>
+    </section>
+    <div class="objective-toast" id="toast"><span>✦</span><p>Bem-vindo à Costa Selvagem</p></div>
+    <div class="interaction" id="interaction"><kbd>E</kbd><span>ENTRAR NO VEÍCULO</span></div>
+    <div class="controls-hint"><span>W A S D</span> MOVER <i>·</i> <span>E</span> INTERAGIR <i>·</i> <span>SHIFT</span> CORRER <i>·</i> <span>M</span> MAPA</div>
+    <div class="mobile-controls" id="mobile-controls">
+      <div class="dpad"><button data-dir="up">▲</button><div><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div></div>
+      <div class="mobile-actions"><button id="mobile-run">CORRER</button><button id="mobile-enter">ENTRAR</button></div>
+    </div>
+    <div class="start-screen" id="start-screen">
+      <div class="start-card"><div class="start-logo"><span>VC</span> VICE COAST</div><div class="start-kicker">UM MUNDO ABERTO, UMA COSTA INTEIRA</div><h2>A cidade é sua.<br><em>O horizonte também.</em></h2><p>Explore Palm City, encontre sua próxima carona e descubra tudo entre a floresta tropical e o mar aberto.</p><div class="start-features"><span>✦ 4 BIOMAS</span><span>◈ VEÍCULOS LIVRES</span><span>♧ VIDA SELVAGEM</span></div><button id="play-button">ENTRAR NA COSTA <b>↗</b></button><small>WASD para mover · E para entrar/sair · M para mapa</small></div>
+      <div class="start-coordinates">26°07' N &nbsp; 80°08' W <span>FLÓRIDA, EST. 1987</span></div>
+    </div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
