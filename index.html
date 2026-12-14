@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Vida Criminal — Leonora</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="cinematic" class="cinematic">
+    <div class="grain"></div>
+    <div class="intro-art">
+      <div class="sun"></div>
+      <div class="cityline"></div>
+    </div>
+    <div class="intro-copy">
+      <div class="eyebrow">UMA NOVA HISTÓRIA EM</div>
+      <h1>VIDA CRIMINAL</h1>
+      <div class="subtitle">LEONORA</div>
+      <button id="playBtn">INICIAR JOGO <span>↗</span></button>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="topbar">
+      <div class="brand">LC<span>•</span>7</div>
+      <div class="location">
+        <div id="regionName">VICE CITY</div>
+        <div id="districtName">Baixa Coral</div>
+      </div>
+      <div class="status">
+        <div class="cash" id="cash">R$ 12.450</div>
+        <div class="ammo"><span id="weaponName">SEM ARMAS</span></div>
+      </div>
+    </div>
+
+    <div class="wanted" id="wanted">
+      <i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <div class="minimap-wrap">
+      <canvas id="map" width="220" height="220"></canvas>
+      <div class="map-plate"><b id="clock">21:47</b><span id="weather">CLARO</span></div>
+    </div>
+
+    <div class="mission" id="missionCard">
+      <div class="mission-kicker">MISSÃO ATIVA</div>
+      <div class="mission-title" id="missionTitle">A Primeira Peça</div>
+      <div class="mission-desc" id="missionDesc">Encontre Valeria no porto.</div>
+      <div class="mission-distance"><span id="missionDistance">1.8</span> km</div>
+    </div>
+
+    <div class="bars">
+      <div class="bar"><div class="health" id="healthBar"></div></div>
+      <div class="bar armor"><div id="armorBar"></div></div>
+    </div>
+
+    <div class="vehicle-panel hidden" id="vehiclePanel">
+      <div><small>VELOCIDADE</small><strong id="speed">0</strong><em>km/h</em></div>
+      <div class="fuel"><span id="fuelBar"></span></div>
+    </div>
+
+    <div class="interaction" id="interaction">E <span>Entrar no veículo</span></div>
+  </div>
+
+  <div id="phone" class="phone hidden">
+    <div class="phone-head"><span>21:47</span><b>LC</b></div>
+    <div class="phone-screen">
+      <div class="app-grid">
+        <button data-app="Mapa"><b>⌖</b><span>Mapa</span></button>
+        <button data-app="Missões"><b>★</b><span>Missões</span></button>
+        <button data-app="Contato"><b>☏</b><span>Contato</span></button>
+        <button data-app="Imóveis"><b>⌂</b><span>Imóveis</span></button>
+        <button data-app="Motor"><b>◆</b><span>Garagem</span></button>
+        <button data-app="Câmera"><b>◉</b><span>Câmera</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div class="touch-controls">
+    <div class="joystick" id="joystick"><div id="stick"></div></div>
+    <button id="touchAction" class="touch-action">A</button>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
