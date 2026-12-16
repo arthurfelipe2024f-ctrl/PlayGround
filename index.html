@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090d" />
+  <title>AURORA: LIBERDADE — Mundo Aberto Ultra Realista</title>
+  <meta name="description" content="AURORA: LIBERDADE — um mundo aberto de 750 km² com cidades, florestas, montanhas nevadas, pântanos, carros realistas, NPCs e ciclo dia/noite." />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23090b0f'/%3E%3Cpath d='M12 46 32 14l20 32H42L32 30 22 46z' fill='%23ff8a3d'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <!-- ============================ HUD ============================ -->
+    <div id="hud" class="hidden">
+      <div id="hud-top-left">
+        <div id="minimap-wrap">
+          <div class="radar-ring"></div>
+          <canvas id="minimap" width="440" height="440"></canvas>
+          <div class="radar-n">N</div>
+          <div class="radar-sweep"></div>
+          <div id="wanted-stars"></div>
+        </div>
+        <div id="status-strip">
+          <div class="status-money" id="money">$0</div>
+          <div class="status-clock"><span id="clock">16:40</span><span id="day-label">TER</span></div>
+        </div>
+        <div class="vitals">
+          <div class="vital"><span class="vital-label">VIDA</span><div class="bar"><i id="health-bar"></i></div></div>
+          <div class="vital"><span class="vital-label">COLETE</span><div class="bar armor"><i id="armor-bar"></i></div></div>
+        </div>
+      </div>
+
+      <div id="mission-panel" class="hidden">
+        <div class="mission-tag">MISSÃO ATIVA</div>
+        <div class="mission-name" id="mission-name">—</div>
+        <div class="mission-objective" id="mission-objective">—</div>
+        <div class="mission-meta"><span id="mission-distance">0 m</span><span id="mission-timer"></span></div>
+        <div class="mission-bar"><i id="mission-progress"></i></div>
+      </div>
+
+      <div id="top-right">
+        <div id="car-info" class="hidden">
+          <span id="car-name">AURORA GT</span>
+          <small id="car-class">ESPORTIVO</small>
+        </div>
+      </div>
+
+      <div id="speedo-wrap">
+        <canvas id="speedo" width="360" height="360"></canvas>
+      </div>
+
+      <div id="bottom-left">
+        <div class="district" id="district">CENTRO — AURORA CITY</div>
+        <div class="hint-row" id="hint-row">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover</span>
+          <span><kbd>E</kbd> entrar/sair</span>
+          <span><kbd>C</kbd> câmera</span>
+          <span><kbd>M</kbd> mapa</span>
+          <span><kbd>H</kbd> buzina</span>
+          <span><kbd>P</kbd> foto</span>
+        </div>
+      </div>
+
+      <div id="prompt" class="hidden"><span class="key">E</span><span id="prompt-text">Entrar no veículo</span></div>
+      <div id="toasts"></div>
+      <div id="center-msg" class="hidden"><div class="cm-kicker" id="cm-kicker"></div><div class="cm-title" id="cm-title"></div><div class="cm-sub" id="cm-sub"></div></div>
+      <div id="photo-frame" class="hidden">
+        <div class="pf-corner tl"></div><div class="pf-corner tr"></div><div class="pf-corner bl"></div><div class="pf-corner br"></div>
+        <div class="pf-label">MODO FOTO — <kbd>P</kbd> PARA SAIR</div>
+      </div>
+    </div>
+
+    <!-- ======================= MOBILE CONTROLS ======================= -->
+    <div id="mobile-controls" class="hidden">
+      <div id="stick-base"><div id="stick-knob"></div></div>
+      <div id="mobile-buttons">
+        <button id="btn-interact" class="mbtn accent">E</button>
+        <button id="btn-camera" class="mbtn">C</button>
+        <button id="btn-brake" class="mbtn">FREIO</button>
+        <button id="btn-boost" class="mbtn">TURBO</button>
+      </div>
+      <div id="look-zone"></div>
+    </div>
+
+    <!-- ========================= TITLE SCREEN ========================= -->
+    <div id="title-screen">
+      <div class="title-bg-grad"></div>
+      <header class="title-top">
+        <div class="brand"><span class="brand-mark">▲</span> AURORA <span class="brand-thin">INTERACTIVE</span></div>
+        <div class="title-top-right">
+          <span class="live-dot"></span> MUNDO ABERTO · 750 KM²
+        </div>
+      </header>
+
+      <div class="title-main">
+        <div class="eyebrow">UM NOVO PADRÃO DE MUNDO ABERTO</div>
+        <h1 class="game-title"><span>AURORA</span><em>LIBERDADE</em></h1>
+        <p class="tagline">Cidades vivas. Montanhas nevadas. Pântanos. Estradas infinitas.<br />Um único mundo — e nenhuma regra.</p>
+        <div class="title-actions">
+          <button id="play-btn" class="btn-primary"><span class="play-icon">▶</span> JOGAR AGORA</button>
+          <button id="title-help-btn" class="btn-ghost">COMO JOGAR</button>
+        </div>
+        <div class="chips">
+          <span>4 BIOMAS</span><span>CICLO DIA/NOITE</span><span>TRÂNSITO + NPCs</span><span>750 KM²</span><span>REFLEXOS EM TEMPO REAL</span>
+        </div>
+      </div>
+
+      <footer class="title-foot">
+        <div class="foot-controls">
+          <div><kbd>W A S D</kbd> mover / dirigir</div>
+          <div><kbd>E</kbd> entrar ou sair do carro</div>
+          <div><kbd>C</kbd> alternar câmera</div>
+          <div><kbd>SHIFT</kbd> correr / turbo</div>
+          <div><kbd>ESPAÇO</kbd> freio de mão</div>
+          <div><kbd>M</kbd> mapa · <kbd>P</kbd> modo foto</div>
+        </div>
+        <div class="foot-note">Experiência original inspirada em clássicos de mundo aberto.<br />Use fones de ouvido · Melhor desempenho em desktop.</div>
+      </footer>
+      <div class="title-fade"></div>
+    </div>
+
+    <!-- =========================== LOADING =========================== -->
+    <div id="loading">
+      <div class="load-brand"><span>▲</span> AURORA</div>
+      <div class="load-ring"><i></i><i></i><i></i></div>
+      <div class="load-text" id="load-text">GERANDO O MUNDO</div>
+      <div class="load-bar"><i id="load-bar"></i></div>
+      <div class="load-sub" id="load-sub">750 km² · terreno procedural · biomas · cidades · veículos</div>
+    </div>
+
+    <!-- ============================ PAUSE ============================ -->
+    <div id="pause" class="hidden">
+      <div class="pause-card">
+        <div class="pause-head">
+          <div><div class="pause-kicker">JOGO PAUSADO</div><h2>AURORA <em>LIBERDADE</em></h2></div>
+          <button id="resume-btn" class="btn-primary small">CONTINUAR</button>
+        </div>
+        <div class="pause-grid">
+          <div class="pause-section">
+            <h3>HORA DO DIA</h3>
+            <div class="seg" id="time-seg">
+              <button data-hour="6.2">AMANHECER</button>
+              <button data-hour="12.5">MEIO-DIA</button>
+              <button data-hour="18.1">ENTARDECER</button>
+              <button data-hour="22.5">NOITE</button>
+            </div>
+          </div>
+          <div class="pause-section">
+            <h3>QUALIDADE</h3>
+            <div class="seg" id="quality-seg">
+              <button data-q="low">BAIXA</button>
+              <button data-q="medium">MÉDIA</button>
+              <button data-q="high">ALTA</button>
+            </div>
+          </div>
+          <div class="pause-section">
+            <h3>GRÁFICOS</h3>
+            <label class="toggle"><input type="checkbox" id="tgl-shadows" checked /> Sombras dinâmicas</label>
+            <label class="toggle"><input type="checkbox" id="tgl-bloom" checked /> Bloom / HDR</label>
+            <label class="toggle"><input type="checkbox" id="tgl-headlights" checked /> Faróis automáticos</label>
+          </div>
+          <div class="pause-section">
+            <h3>CONTROLES</h3>
+            <div class="ctrl-grid">
+              <span><kbd>WASD</kbd> mover</span><span><kbd>SHIFT</kbd> correr</span>
+              <span><kbd>ESPAÇO</kbd> freio de mão</span><span><kbd>E</kbd> veículo</span>
+              <span><kbd>C</kbd> câmera</span><span><kbd>H</kbd> buzina</span>
+              <span><kbd>M</kbd> mapa</span><span><kbd>P</kbd> foto</span>
+              <span><kbd>R</kbd> reposicionar</span><span><kbd>N</kbd> próxima hora</span>
+            </div>
+          </div>
+        </div>
+        <div class="pause-foot">
+          <button id="restart-btn" class="btn-ghost small">REINICIAR JOGO</button>
+          <span class="pause-tip">Dica: à noite, ligue os faróis e explore a cidade — os letreiros acendem.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================= MAP ============================= -->
+    <div id="map-screen" class="hidden">
+      <div class="map-head">
+        <div><div class="map-kicker">AURORA · MAPA GERAL</div><h2>750 KM² DE MUNDO ABERTO</h2></div>
+        <button id="map-close" class="btn-ghost small">FECHAR <kbd>M</kbd></button>
+      </div>
+      <div class="map-body">
+        <canvas id="fullmap" width="1400" height="1400"></canvas>
+        <div class="map-legend">
+          <div><i class="lg-city"></i> Aurora City — metrópole</div>
+          <div><i class="lg-town"></i> Vale Sereno — cidade pequena</div>
+          <div><i class="lg-forest"></i> Florestas e serras</div>
+          <div><i class="lg-snow"></i> Picos nevados</div>
+          <div><i class="lg-swamp"></i> Pântano do Sul</div>
+          <div><i class="lg-road"></i> Rodovias e ruas</div>
+          <div class="map-player-line"><i class="lg-player"></i> Você está aqui</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="rotate-hint" class="hidden">Gire o dispositivo para uma experiência melhor</div>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
