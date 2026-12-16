@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0d16" />
+<title>VICE SHORES — Open World</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌴</text></svg>" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- ============ LOADING ============ -->
+    <div id="loading" class="overlay">
+      <div class="load-wrap">
+        <div class="logo-mini">VICE<span>SHORES</span></div>
+        <div class="load-bar"><div id="load-fill"></div></div>
+        <div id="load-text">Construindo a cidade…</div>
+      </div>
+    </div>
+
+    <!-- ============ MAIN MENU ============ -->
+    <div id="menu" class="overlay hidden">
+      <div class="menu-bg-grad"></div>
+      <div class="menu-top">
+        <div class="menu-tag">UM MUNDO ABERTO INSPIRADO NA FLÓRIDA</div>
+        <h1 class="logo">VICE<span>SHORES</span></h1>
+        <div class="logo-sub">A CIDADE NÃO DORME. NEM PERDOA.</div>
+      </div>
+      <div class="menu-actions">
+        <button id="btn-play" class="menu-btn primary" aria-label="Play"><span class="mb-num">01</span> JOGAR</button>
+        <button id="btn-continue" class="menu-btn" disabled><span class="mb-num">02</span> CONTINUAR</button>
+        <button id="btn-menu-settings" class="menu-btn"><span class="mb-num">03</span> CONFIGURAÇÕES</button>
+        <button id="btn-menu-controls" class="menu-btn"><span class="mb-num">04</span> CONTROLES</button>
+        <button id="btn-menu-credits" class="menu-btn"><span class="mb-num">05</span> CRÉDITOS</button>
+      </div>
+      <div class="menu-footer">
+        <div>VICE SHORES © 2026 — PROJETO ORIGINAL DE MUNDO ABERTO</div>
+        <div class="menu-hint">Clique em JOGAR para entrar na cidade</div>
+      </div>
+    </div>
+
+    <!-- ============ HUD ============ -->
+    <div id="hud" class="hidden">
+      <div id="district-panel">
+        <div id="district-name">VICE BEACH</div>
+        <div id="clock-line"><span id="clock">18:20</span> · <span id="weather-label">CÉU LIMPO</span></div>
+      </div>
+
+      <div id="top-right">
+        <div id="wanted" class="hidden"></div>
+        <div id="money-panel">
+          <div id="money">$ 2.500</div>
+          <div id="bank">Banco: $ 12.000</div>
+        </div>
+      </div>
+
+      <div id="mission-panel" class="hidden">
+        <div id="mission-title">MISSÃO</div>
+        <div id="mission-objective">Objetivo</div>
+        <div id="mission-dist"></div>
+      </div>
+
+      <div id="minimap-wrap">
+        <canvas id="minimap" width="420" height="420"></canvas>
+        <div id="minimap-ring"></div>
+        <div id="player-stats">
+          <div class="stat-row"><span class="stat-ico">❤</span><div class="bar"><i id="bar-health"></i></div></div>
+          <div class="stat-row"><span class="stat-ico">🛡</span><div class="bar armor"><i id="bar-armor"></i></div></div>
+          <div class="stat-row"><span class="stat-ico">🍔</span><div class="bar hunger"><i id="bar-hunger"></i></div></div>
+          <div class="stat-row"><span class="stat-ico">⚡</span><div class="bar energy"><i id="bar-energy"></i></div></div>
+        </div>
+        <div id="district-badge"></div>
+      </div>
+
+      <div id="right-hud">
+        <div id="weapon-panel">
+          <div id="weapon-name">MÃOS</div>
+          <div id="weapon-ammo"></div>
+        </div>
+        <div id="speedo" class="hidden">
+          <div class="speed-val"><span id="speed-num">0</span><small>KM/H</small></div>
+          <div class="speed-bar"><i id="speed-fill"></i></div>
+          <div id="fuel-line">⛽ <span id="fuel-pct">100%</span> · <span id="veh-name">SEDAN</span></div>
+        </div>
+      </div>
+
+      <div id="crosshair" class="hidden"><i></i><b></b></div>
+      <div id="interact-hint" class="hidden"><kbd>E</kbd><span id="interact-text">Interagir</span></div>
+      <div id="notifications"></div>
+      <div id="subtitle" class="hidden"></div>
+      <div id="mission-banner" class="hidden"><div class="mb-kicker">MISSÃO CONCLUÍDA</div><div class="mb-title"></div><div class="mb-reward"></div></div>
+      <div id="fade" class="fade-black"></div>
+      <div id="big-message" class="hidden"></div>
+      <div id="radio-toast" class="hidden"></div>
+
+      <div id="mobile-controls" class="hidden">
+        <div id="joystick"><div id="stick"></div></div>
+        <div id="touch-actions">
+          <button class="tbtn" data-act="sprint">CORRER</button>
+          <button class="tbtn" data-act="shoot">ATIRAR</button>
+          <button class="tbtn big" data-act="interact">AÇÃO</button>
+          <button class="tbtn" data-act="jump">PULAR</button>
+          <button class="tbtn" data-act="phone">CEL</button>
+          <button class="tbtn" data-act="map">MAPA</button>
+        </div>
+        <div id="touch-look"></div>
+      </div>
+
+      <div id="top-buttons">
+        <button id="btn-phone" title="Celular (P)">📱</button>
+        <button id="btn-map" title="Mapa (M)">🗺️</button>
+        <button id="btn-pause" title="Pausar (Esc)">⏸</button>
+      </div>
+    </div>
+
+    <!-- ============ PHONE ============ -->
+    <div id="phone" class="hidden">
+      <div class="phone-body">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div id="phone-status"><span id="phone-time">18:20</span><span>📶 🔋</span></div>
+          <div id="phone-app-view"></div>
+          <div id="phone-home" class="phone-apps">
+            <button class="app" data-app="map"><span>🗺️</span>Mapa</button>
+            <button class="app" data-app="messages"><span>💬</span>Mensagens</button>
+            <button class="app" data-app="contacts"><span>👤</span>Contatos</button>
+            <button class="app" data-app="bank"><span>💳</span>Banco</button>
+            <button class="app" data-app="camera"><span>📷</span>Câmera</button>
+            <button class="app" data-app="music"><span>🎵</span>Rádio</button>
+            <button class="app" data-app="jobs"><span>💼</span>Trabalhos</button>
+            <button class="app" data-app="settings"><span>⚙️</span>Ajustes</button>
+          </div>
+          <button id="phone-close" class="phone-close">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ FULL MAP ============ -->
+    <div id="map-overlay" class="hidden">
+      <div class="map-frame">
+        <canvas id="bigmap" width="1400" height="1400"></canvas>
+        <div class="map-legend">
+          <div><i class="dot you"></i> Você</div>
+          <div><i class="dot mission"></i> Missão</div>
+          <div><i class="dot shop"></i> Loja</div>
+          <div><i class="dot police"></i> Polícia</div>
+          <div><i class="dot safe"></i> Propriedade</div>
+        </div>
+        <div class="map-title">VICE SHORES <span>— MAPA DA CIDADE</span></div>
+        <button id="map-close">FECHAR [M]</button>
+      </div>
+    </div>
+
+    <!-- ============ PAUSE / SETTINGS ============ -->
+    <div id="pause" class="hidden">
+      <div class="pause-card">
+        <div class="pause-head">PAUSA</div>
+        <div class="pause-tabs">
+          <button class="ptab active" data-tab="main">JOGO</button>
+          <button class="ptab" data-tab="settings">GRÁFICOS</button>
+          <button class="ptab" data-tab="audio">ÁUDIO</button>
+          <button class="ptab" data-tab="controls">CONTROLES</button>
+        </div>
+        <div class="ptab-view" id="ptab-main">
+          <button class="pbtn" id="btn-resume">CONTINUAR</button>
+          <button class="pbtn" id="btn-save">SALVAR JOGO</button>
+          <button class="pbtn" id="btn-load">CARREGAR JOGO</button>
+          <button class="pbtn danger" id="btn-quit">SAIR PARA O MENU</button>
+          <div class="pause-stats" id="pause-stats"></div>
+        </div>
+        <div class="ptab-view hidden" id="ptab-settings">
+          <label class="slider-row">Qualidade gráfica
+            <select id="set-quality">
+              <option value="low">Baixa (Android / pouca RAM)</option>
+              <option value="medium" selected>Média</option>
+              <option value="high">Alta</option>
+            </select>
+          </label>
+          <label class="slider-row">Distância de visão <input type="range" id="set-draw" min="40" max="100" value="70"><span id="set-draw-val">70%</span></label>
+          <label class="slider-row">Sombras <input type="checkbox" id="set-shadows" checked></label>
+          <label class="slider-row">Bloom / neon <input type="checkbox" id="set-bloom" checked></label>
+          <label class="slider-row">Tráfego <input type="range" id="set-traffic" min="10" max="60" value="34"><span id="set-traffic-val">34</span></label>
+          <label class="slider-row">Pedestres <input type="range" id="set-peds" min="10" max="60" value="36"><span id="set-peds-val">36</span></label>
+          <label class="slider-row">Modo cinematográfico <input type="checkbox" id="set-cine"></label>
+        </div>
+        <div class="ptab-view hidden" id="ptab-audio">
+          <label class="slider-row">Volume geral <input type="range" id="set-vol" min="0" max="100" value="60"><span id="set-vol-val">60</span></label>
+          <label class="slider-row">Música / rádio <input type="range" id="set-music" min="0" max="100" value="45"><span id="set-music-val">45</span></label>
+          <label class="slider-row">Efeitos <input type="range" id="set-sfx" min="0" max="100" value="70"><span id="set-sfx-val">70</span></label>
+          <label class="slider-row">Rádio ligado <input type="checkbox" id="set-radio" checked></label>
+        </div>
+        <div class="ptab-view hidden" id="ptab-controls">
+          <div class="controls-grid">
+            <div><kbd>W A S D</kbd> Mover / dirigir</div>
+            <div><kbd>Mouse</kbd> Olhar / mirar</div>
+            <div><kbd>Shift</kbd> Correr / acelerar</div>
+            <div><kbd>Espaço</kbd> Pular / freio de mão</div>
+            <div><kbd>E</kbd> Interagir / entrar</div>
+            <div><kbd>F</kbd> Entrar/sair do veículo</div>
+            <div><kbd>Clique</kbd> Atirar / soco</div>
+            <div><kbd>Botão direito</kbd> Mirar</div>
+            <div><kbd>R</kbd> Recarregar</div>
+            <div><kbd>1 2 3</kbd> Armas</div>
+            <div><kbd>H</kbd> Buzina</div>
+            <div><kbd>P</kbd> Celular</div>
+            <div><kbd>M</kbd> Mapa</div>
+            <div><kbd>Tab</kbd> Diário de missões</div>
+            <div><kbd>Esc</kbd> Pausar</div>
+            <div><kbd>Q</kbd> Rádio</div>
+          </div>
+          <div class="touch-note">No celular: use o direcional virtual, arraste na tela para olhar e os botões de ação.</div>
+        </div>
+        <button class="pclose" id="btn-pause-close">✕</button>
+      </div>
+    </div>
+
+    <div id="journal" class="hidden">
+      <div class="journal-card">
+        <div class="journal-head">DIÁRIO DE MISSÕES</div>
+        <div id="journal-content"></div>
+        <button id="journal-close" class="map-close-btn">FECHAR [TAB]</button>
+      </div>
+    </div>
+
+    <div id="toast-layer"></div>
+    <div id="cinematic-bars" class="hidden"><div class="bar top"></div><div class="bar bottom"></div></div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
