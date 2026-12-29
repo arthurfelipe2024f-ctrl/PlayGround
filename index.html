@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#120d09" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Saint Vale — O Último Xerife</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23161009'/%3E%3Cpath d='M32 8l6 9 10-2 1 10 9 3-4 9 6 9-8 6v10l-10 1-4 9-6-6-6 6-4-9-10-1V43l-8-6 6-9-4-9 9-3 1-10 10 2z' fill='%23d9a441'/%3E%3Ccircle cx='32' cy='33' r='11' fill='%23161009' stroke='%23f3dcae' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="Cena do jogo Saint Vale"></canvas>
+    <div id="cinema-bars" aria-hidden="true"><i></i><i></i></div>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="low-health" aria-hidden="true"></div>
+    <div id="damage-flash" aria-hidden="true"></div>
+
+    <!-- ===================== HUD ===================== -->
+    <div id="hud" class="hidden" aria-live="off">
+      <div id="hud-top">
+        <div class="hud-card player-card">
+          <div class="sheriff-badge" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><path d="M24 3l4.4 6.3 7.3-1.6 1.2 7.4 7.1 2.4-3.4 6.6 4.4 6-6.3 4.2.2 7.6-7.5.4-2.9 7-6.5-4-6.5 4-2.9-7-7.5-.4.2-7.6-6.3-4.2 4.4-6-3.4-6.6 7.1-2.4 1.2-7.4 7.3 1.6L24 3z"/><circle cx="24" cy="23" r="10"/></svg>
+          </div>
+          <div class="player-info">
+            <div class="player-name"><span>XERIFE</span><em id="hud-chapter">CAP. I</em></div>
+            <div class="health-row">
+              <div class="health-bar"><div id="health-fill"></div></div>
+              <span id="health-num">100</span>
+            </div>
+            <div class="ammo-row">
+              <div id="ammo-pips" aria-label="Munição"></div>
+              <span id="ammo-label">6 / 6</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="objective-card">
+          <div class="objective-eyebrow"><span class="diamond">◆</span> <span id="objective-eyebrow">OBJETIVO</span> <span class="diamond">◆</span></div>
+          <div id="objective-text">—</div>
+          <div id="objective-sub">—</div>
+        </div>
+
+        <div id="hud-right">
+          <div class="hud-card minimap-card">
+            <canvas id="minimap" width="320" height="320"></canvas>
+            <span class="minimap-n">N</span>
+          </div>
+          <div class="hud-card top-stats">
+            <div class="stat-chip" title="Tempo de missão"><span class="stat-ico">◷</span><span id="timer">00:00</span></div>
+            <div class="stat-chip" id="gold-chip" title="Ouro recuperado"><span class="gold-dot"></span><span id="gold-text">$ 0</span></div>
+          </div>
+          <div class="top-buttons">
+            <button id="btn-sound" class="icon-btn" aria-label="Alternar som" title="Som">
+              <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5c1.4 1.8 1.4 5.2 0 7"/><path class="wave" d="M18.6 6c2.6 3.2 2.6 8.8 0 12"/></svg>
+            </button>
+            <button id="btn-pause" class="icon-btn" aria-label="Pausa" title="Pausa">
+              <svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="boss-bar" class="hidden">
+        <div class="boss-head"><span class="boss-skull">☠</span><span id="boss-name">—</span><span class="boss-skull">☠</span></div>
+        <div class="boss-track"><div id="boss-fill"></div></div>
+      </div>
+
+      <div id="crosshair" aria-hidden="true">
+        <i class="ch-dot"></i>
+        <i class="ch-tick t"></i><i class="ch-tick r"></i><i class="ch-tick b"></i><i class="ch-tick l"></i>
+        <i class="ch-hit"></i>
+      </div>
+      <div id="reload-text" class="hidden">RECARREGANDO</div>
+
+      <div id="toast-stack" aria-live="polite"></div>
+
+      <div id="chapter-banner" class="hidden">
+        <span id="cb-eyebrow">CAPÍTULO I</span>
+        <strong id="cb-title">SAINT VALE</strong>
+        <em id="cb-sub"></em>
+      </div>
+
+      <div id="interact-prompt" class="hidden">
+        <span class="keycap">E</span><span id="interact-label">Interagir</span>
+      </div>
+
+      <div id="boss-hint" class="hidden">CAÇADA AO LÍDER</div>
+
+      <!-- Desktop keyboard hints -->
+      <div id="desktop-hints">
+        <span><b>W A S D</b> mover</span><i></i>
+        <span><b>MOUSE</b> mirar</span><i></i>
+        <span><b>CLIQUE</b> atirar</span><i></i>
+        <span><b>DIR.</b> mirar firme</span><i></i>
+        <span><b>R</b> recarregar</span><i></i>
+        <span><b>E</b> interagir</span><i></i>
+        <span><b>ESC</b> pausa</span>
+      </div>
+
+      <!-- On-screen touch controls -->
+      <div id="touch-controls">
+        <div id="joystick-zone" aria-label="Controle de movimento">
+          <div id="joystick-base">
+            <span class="joy-ring"></span><span class="joy-arrow a-up">▲</span><span class="joy-arrow a-down">▼</span>
+            <span class="joy-arrow a-left">◀</span><span class="joy-arrow a-right">▶</span>
+            <div id="joystick-knob"></div>
+          </div>
+          <span class="joy-caption">MOVER</span>
+        </div>
+        <div id="look-zone" aria-label="Arrastar para mirar"></div>
+        <div id="touch-actions">
+          <button id="btn-aim" class="touch-btn small" aria-label="Mirar" type="button"><span class="tb-ico">◎</span><span>MIRAR</span></button>
+          <button id="btn-reload" class="touch-btn small" aria-label="Recarregar" type="button"><span class="tb-ico">⟳</span><span>RECARGA</span></button>
+          <button id="btn-interact" class="touch-btn small accent hidden" aria-label="Interagir" type="button"><span class="tb-ico">✋</span><span id="btn-interact-label">USAR</span></button>
+          <button id="btn-fire" class="touch-btn fire" aria-label="Atirar" type="button">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 30c0-5 4-8 10-8h20l4-9h12l-2 9h5c2 0 3 2 3 5s-1 5-3 5h-5l2 9H42l-4-9H30v-2H16c-2 0-4 2-4 4v8H8v-12z"/><circle cx="33" cy="34" r="7" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+            <span class="fire-label">ATIRAR</span>
+            <span id="fire-ammo">6</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== TITLE ===================== -->
+    <div id="title-screen">
+      <div class="title-shade" aria-hidden="true"></div>
+      <div class="title-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="title-content">
+        <div class="title-kicker"><span>★</span> VELHO OESTE · 1882 <span>★</span></div>
+        <div class="title-main">
+          <div class="title-supra">O ÚLTIMO XERIFE DE</div>
+          <h1 class="title-logo" aria-label="Saint Vale">SAINT VALE</h1>
+          <div class="title-ornament"><span></span><b>◆</b><span></span></div>
+          <p class="title-tagline">O bando dos Corvos tomou a cidade e levou o ouro.<br class="br-wide"> Monte, persiga e recupere cada moeda antes do pôr do sol.</p>
+          <div class="title-actions">
+            <button id="btn-start" class="btn btn-primary btn-xl" aria-label="Start" type="button"><span class="star">★</span> JOGAR <span class="star">★</span></button>
+            <div class="title-mini-actions">
+              <button id="btn-howto" class="btn btn-ghost" type="button">COMO JOGAR</button>
+              <button id="btn-sound-title" class="btn btn-ghost" type="button" aria-label="Som">SOM: LIGADO</button>
+            </div>
+          </div>
+        </div>
+        <div class="title-features">
+          <div><b>2 CAPÍTULOS</b><span>Saint Vale &amp; o Vale dos Corvos</span></div>
+          <i></i>
+          <div><b>TIROTEIO EM 3ª PESSOA</b><span>Seis balas. Nenhuma piedade.</span></div>
+          <i></i>
+          <div><b>FEITO PARA CELULAR</b><span>Joystick, mira e botões na tela</span></div>
+        </div>
+      </div>
+      <div id="howto-panel" class="panel hidden">
+        <h3>COMO JOGAR</h3>
+        <div class="howto-grid">
+          <div>
+            <h4>NO CELULAR</h4>
+            <p><b>Joystick esquerdo:</b> mover o xerife.</p>
+            <p><b>Arrastar na metade direita:</b> girar a câmera.</p>
+            <p><b>ATIRAR:</b> segure para disparar (a mira auxilia automaticamente).</p>
+            <p><b>MIRAR:</b> liga/desliga a mira firme (câmera aproximada e tiro mais preciso).</p>
+            <p><b>RECARGA:</b> recarrega o tambor (6 balas). <b>USAR:</b> interage com baús e portas.</p>
+          </div>
+          <div>
+            <h4>NO COMPUTADOR</h4>
+            <p><b>W A S D / setas:</b> mover · <b>Shift:</b> correr.</p>
+            <p><b>Mouse:</b> mirar (clique na cena para travar o cursor) · <b>Q / C</b> giram a câmera.</p>
+            <p><b>Clique esquerdo / Espaço:</b> atirar (segure para repetir).</p>
+            <p><b>Botão direito:</b> mira firme · <b>R:</b> recarregar · <b>E:</b> interagir · <b>Esc / P:</b> pausa.</p>
+          </div>
+        </div>
+        <div class="howto-tip">Dica: atire para alertar os fora da lei, use os prédios como cobertura e recarregue sempre que a rua acalmar. Sua saúde se recupera após alguns segundos sem levar tiros.</div>
+        <button id="btn-howto-close" class="btn btn-primary" type="button">ENTENDI</button>
+      </div>
+      <div id="boot-status">CARREGANDO O VELHO OESTE<span>.</span><span>.</span><span>.</span></div>
+      <div class="title-foot">Uma história de faroeste · Jogue com som para a experiência completa</div>
+      <button id="btn-title-sound" class="icon-btn title-sound-btn" aria-label="Alternar som" title="Som">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5c1.4 1.8 1.4 5.2 0 7"/><path class="wave" d="M18.6 6c2.6 3.2 2.6 8.8 0 12"/></svg>
+      </button>
+    </div>
+
+    <!-- ===================== OVERLAYS ===================== -->
+    <div id="overlay-pause" class="overlay hidden">
+      <div class="panel overlay-panel">
+        <div class="panel-ornament">◆ ◆ ◆</div>
+        <h2>JOGO PAUSADO</h2>
+        <p id="pause-sub" class="panel-sub">Respire fundo. O bando ainda está lá fora.</p>
+        <div class="pause-buttons">
+          <button id="btn-resume" class="btn btn-primary" type="button">CONTINUAR</button>
+          <button id="btn-restart-chapter" class="btn btn-dark" type="button">REINICIAR CAPÍTULO</button>
+          <button id="btn-to-menu" class="btn btn-dark" type="button">SAIR PARA O MENU</button>
+        </div>
+        <div class="pause-toggles">
+          <button id="btn-pause-sound" class="toggle-btn" type="button">SOM: LIGADO</button>
+          <button id="btn-pause-touch" class="toggle-btn" type="button">BOTÕES NA TELA: AUTO</button>
+        </div>
+        <div class="pause-keys">
+          <span><b>WASD</b> mover</span><span><b>Mouse</b> mirar</span><span><b>Clique</b> atirar</span><span><b>R</b> recarregar</span><span><b>E</b> interagir</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-death" class="overlay hidden">
+      <div class="panel overlay-panel danger">
+        <div class="panel-ornament">☠</div>
+        <h2>ABATIDO EM COMBATE</h2>
+        <p id="death-sub" class="panel-sub">O Velho Oeste não perdoa os lentos.</p>
+        <div class="death-stats" id="death-stats"></div>
+        <div class="pause-buttons">
+          <button id="btn-retry" class="btn btn-primary" type="button">TENTAR NOVAMENTE</button>
+          <button id="btn-death-menu" class="btn btn-dark" type="button">SAIR PARA O MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay-victory" class="overlay hidden">
+      <div class="panel overlay-panel victory">
+        <div class="panel-ornament">★ ★ ★</div>
+        <div class="victory-eyebrow">MISSÃO CUMPRIDA</div>
+        <h2>O OURO ESTÁ DE VOLTA</h2>
+        <p id="victory-sub" class="panel-sub">Saint Vale respira aliviada. O bando dos Corvos é história.</p>
+        <div class="victory-stats">
+          <div><span>TEMPO</span><b id="v-time">00:00</b></div>
+          <div><span>PRECISÃO</span><b id="v-acc">0%</b></div>
+          <div><span>FORA DA LEI</span><b id="v-kills">0</b></div>
+          <div><span>OURO</span><b id="v-gold">$ 5.000</b></div>
+        </div>
+        <div id="victory-rank" class="victory-rank">—</div>
+        <div class="pause-buttons">
+          <button id="btn-again" class="btn btn-primary" type="button">JOGAR NOVAMENTE</button>
+          <button id="btn-victory-menu" class="btn btn-dark" type="button">VOLTAR AO MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fade-layer" aria-hidden="true"></div>
+    <div id="chapter-card" class="hidden" aria-live="polite">
+      <div class="cc-eyebrow" id="cc-eyebrow">CAPÍTULO II</div>
+      <div class="cc-title" id="cc-title">O VALE DOS CORVOS</div>
+      <div class="cc-ornament"><span></span><b>◆</b><span></span></div>
+      <div class="cc-sub" id="cc-sub">O rastro do bando leva às montanhas.</div>
+    </div>
+  </div>
+
+  <noscript><div class="noscript">Ative o JavaScript para jogar Saint Vale.</div></noscript>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
